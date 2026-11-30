@@ -247,3 +247,4 @@ details[open] > summary { margin-bottom: var(--s-3); }
 @media (max-width: 640px) { .admin .adm-enquiry { grid-template-columns: 1fr; } }
 .admin .adm-pre { white-space: pre-wrap; }
 .admin .adm-confirm-details[open] > summary { margin-bottom: var(--s-2); }
+.adm-turnstile { min-height: 65px; }

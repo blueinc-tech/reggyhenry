@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Turnstile } from "@/components/Turnstile";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password-rules";
 import { setupFirstAdmin, signIn, type AuthState } from "./auth-actions";
 
@@ -12,7 +13,7 @@ function Alert({ error }: { error?: string }) {
 	) : null;
 }
 
-export function SignInForm({ next }: { next?: string }) {
+export function SignInForm({ next, siteKey }: { next?: string; siteKey: string }) {
 	const [state, action, pending] = useActionState<AuthState, FormData>(signIn, {});
 	return (
 		<form action={action} className="adm-stack">
@@ -26,6 +27,7 @@ export function SignInForm({ next }: { next?: string }) {
 				<label htmlFor="password">Password</label>
 				<input id="password" name="password" type="password" autoComplete="current-password" required />
 			</div>
+			<Turnstile siteKey={siteKey} resetSignal={state} />
 			<button className="btn" type="submit" disabled={pending}>
 				{pending ? "Signing in…" : "Sign in"}
 			</button>
@@ -33,7 +35,7 @@ export function SignInForm({ next }: { next?: string }) {
 	);
 }
 
-export function SetupForm() {
+export function SetupForm({ siteKey }: { siteKey: string }) {
 	const [state, action, pending] = useActionState<AuthState, FormData>(setupFirstAdmin, {});
 	return (
 		<form action={action} className="adm-stack">
@@ -60,6 +62,7 @@ export function SetupForm() {
 				</p>
 				<input id="password" name="password" type="password" autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} required aria-describedby="pw-hint" />
 			</div>
+			<Turnstile siteKey={siteKey} resetSignal={state} />
 			<button className="btn" type="submit" disabled={pending}>
 				{pending ? "Creating…" : "Create administrator"}
 			</button>
