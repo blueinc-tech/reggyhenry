@@ -121,3 +121,8 @@ img.rhagf-cover {
 .wpcf7-form .rhagf-turnstile {
 	margin: 30px auto 0;
 }
+
+/* GiveWP's pop-up styles show .give_notices; keep the donation error box hidden until there is an error. */
+.rhagf-donate-error[hidden] {
+	display: none !important;
+}
