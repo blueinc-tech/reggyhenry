@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { alertAddress, clientIp, tooMany } from "@/lib/deliver";
 import { validateComment } from "@/lib/forms";
 import { sendMail } from "@/lib/mail";
+import { TURNSTILE_FAILED, TURNSTILE_FIELD, verifyTurnstile } from "@/lib/turnstile";
 
 /** "Leave a Comment" on campaign pages: held for approval (Admin → Comments), with an email alert. */
 export async function POST(request: NextRequest) {
@@ -24,6 +25,7 @@ export async function POST(request: NextRequest) {
 
 	const { value, error } = validateComment(input);
 	if (!value) return reply(false, error ?? "Please check the form.");
+	if (!(await verifyTurnstile(input[TURNSTILE_FIELD], clientIp(request.headers)))) return reply(false, TURNSTILE_FAILED);
 	await db()`insert into comments (target_type, target_id, name, email, website, body) values (${type}, ${id}, ${value.name}, ${value.email}, ${value.website}, ${value.body})`;
 	try {
 		const to = await alertAddress();

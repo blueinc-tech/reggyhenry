@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { clientIp, deliver } from "@/lib/deliver";
 import { FORMS, MESSAGES, validateForm, type FormKind, type FormValues } from "@/lib/forms";
 import { getSettings } from "@/lib/settings";
+import { TURNSTILE_FAILED, TURNSTILE_FIELD, verifyTurnstile } from "@/lib/turnstile";
 
 /**
  * Receives the Contact and Become a Volunteer forms, which keep the old Contact
@@ -35,6 +36,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 	const { values, errors } = validateForm(def, input);
 	if (Object.keys(errors).length) return reply("validation_failed", MESSAGES.invalid, errors);
 
-	const failed = await deliver(def.kind, values, clientIp(request.headers));
+	const ip = clientIp(request.headers);
+	if (!(await verifyTurnstile(form.get(TURNSTILE_FIELD), ip))) return reply("mail_failed", TURNSTILE_FAILED);
+
+	const failed = await deliver(def.kind, values, ip);
 	return failed ? reply("mail_failed", failed) : reply("mail_sent", success);
 }

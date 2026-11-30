@@ -80,7 +80,10 @@ Admin → Donations adds it to the campaign's progress bar.
    the bucket and `ses:SendEmail`: `S3_REGION`, `S3_ACCESS_KEY_ID`,
    `S3_SECRET_ACCESS_KEY`, `S3_MEDIA_BUCKET`.
 3. **Other settings:** `NEXT_PUBLIC_SITE_URL` (the Vercel address until launch),
-   `ADMIN_SETUP_TOKEN` (remove after the first sign-in).
+   `ADMIN_SETUP_TOKEN` (remove after the first sign-in), and the Cloudflare
+   Turnstile keys `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` (Production
+   only; they add the "I'm not a robot" check above the button of every form and
+   are verified on the server; with no secret the check is skipped).
 4. With the production `DATABASE_URL` and AWS settings in `.env.local`, run
    `npm run db:migrate`, `npm run import:wordpress` and `npm run import:extras`.
    These read rhagfnig.org.ng and change nothing there.

@@ -7,6 +7,7 @@ import { alertAddress, clientIp, tooMany } from "@/lib/deliver";
 import { pledgeReference, validatePledge } from "@/lib/forms";
 import { sendMail } from "@/lib/mail";
 import { getSettings, naira, paymentText } from "@/lib/settings";
+import { TURNSTILE_FAILED, TURNSTILE_FIELD, verifyTurnstile } from "@/lib/turnstile";
 
 /**
  * A donation pledge from a campaign page or Donate Now. Payment is by bank
@@ -32,6 +33,8 @@ export async function POST(request: NextRequest) {
 	if (input.campaign_id && (!campaign || campaign.status !== "published")) return fail("This campaign is not taking donations.");
 	const { value, error } = validatePledge(input, campaign?.minimum ?? 1000);
 	if (!value) return fail(error ?? "Please check the form.");
+
+	if (!(await verifyTurnstile(input[TURNSTILE_FIELD], clientIp(request.headers)))) return fail(TURNSTILE_FAILED);
 
 	let reference = "";
 	for (let i = 0; i < 5 && !reference; i++) {

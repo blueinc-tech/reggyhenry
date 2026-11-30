@@ -110,3 +110,14 @@ img.rhagf-cover {
 .event-details__content {
 	margin-top: 30px;
 }
+
+/* Cloudflare Turnstile check, just above each form's button (added by rhagf.js). */
+.rhagf-turnstile {
+	min-height: 65px;
+	max-width: 400px;
+	margin: 0 0 20px;
+}
+/* Contact and volunteer forms centre their button; centre the check too, clear of the field messages. */
+.wpcf7-form .rhagf-turnstile {
+	margin: 30px auto 0;
+}

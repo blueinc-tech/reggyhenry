@@ -1,13 +1,15 @@
 import { IS_PUBLIC_SITE } from "@/lib/config";
 import { getSettings, GOOGLE_TAG } from "@/lib/settings";
 import { T } from "@/lib/theme/render";
+import { turnstileSiteKey } from "@/lib/turnstile";
 
 /**
  * A public page in the original theme's markup. The body classes drive the theme's
  * styles, so they are set before anything is painted. The theme's own scripts
  * (jQuery and its plugins) follow in the order WordPress printed them, as plain
  * deferred scripts, then public/legacy/rhagf.js, which starts the theme's widgets
- * and sends the forms to this site.
+ * and sends the forms to this site. Its data-turnstile attribute carries the
+ * Cloudflare Turnstile site key, so it can add the check to every form.
  */
 export async function ThemePage({ html, bodyClass, schema }: { html: string; bodyClass: string; schema?: object }) {
 	const { analytics } = await getSettings();
@@ -23,7 +25,7 @@ export async function ThemePage({ html, bodyClass, schema }: { html: string; bod
 			{T.scripts.map((src) => (
 				<script key={src} src={src} defer />
 			))}
-			<script src="/legacy/rhagf.js" defer />
+			<script src="/legacy/rhagf.js" data-turnstile={turnstileSiteKey() || undefined} defer />
 			{tag && (
 				<>
 					<script src={`https://www.googletagmanager.com/gtag/js?id=${tag}`} async />
